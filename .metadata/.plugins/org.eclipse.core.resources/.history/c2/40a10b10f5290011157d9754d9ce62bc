@@ -1,0 +1,28 @@
+package com.aniket.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import com.aniket.entity.Enquiry;
+import com.aniket.service.EnquiryService;
+
+@Controller
+public class EnquiryController {
+	
+	private EnquiryService enqService;
+	
+	public EnquiryController(EnquiryService enqService){
+		this.enqService=enqService;
+	}
+	
+	@GetMapping("/enquiry")
+	public String addEnquiryPage(Model model) {
+		Enquiry enqObj=new Enquiry();
+		model.addAttribute("enq", enqObj);
+		return "enquiryForm";
+	}
+	
+	
+	
+}

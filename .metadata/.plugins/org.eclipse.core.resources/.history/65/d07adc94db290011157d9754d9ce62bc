@@ -1,0 +1,41 @@
+package com.aniket.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import com.aniket.Dto.DashboardResponse;
+import com.aniket.entity.Counsellors;
+import com.aniket.service.CounsellorService;
+
+@Controller
+public class CounsellorController {
+	
+	private CounsellorService counsellorService;
+	
+	public CounsellorController(CounsellorService counsellorService) {
+		this.counsellorService = counsellorService;
+	}
+	
+	@GetMapping("/")
+	public String index(Model model) {
+		Counsellors cobj=new Counsellors();
+		model.addAttribute("counsellor",cobj);
+		return "index";
+	}
+	
+	@PostMapping("/login")
+	public String login(@ModelAttribute("counsellor") Counsellors counsellor, Model model) {
+		Counsellors c=counsellorService.login(counsellor.getEmail(), counsellor.getPassword());
+		if(c==null) {
+			model.addAttribute("emsg","Invalid Credentials");
+			return "index";
+		}else {
+			DashboardResponse dbobj=counsellorService.getDashboardInfo(c.getCounsellor_Id());
+			model.addAttribute("dashboardInfo", dbobj);
+			return "dashboard";
+		}
+	}
+}

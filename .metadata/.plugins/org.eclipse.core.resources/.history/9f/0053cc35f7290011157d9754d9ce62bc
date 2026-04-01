@@ -1,0 +1,50 @@
+package com.aniket.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import com.aniket.entity.Enquiry;
+import com.aniket.service.EnquiryService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+public class EnquiryController {
+	
+	private EnquiryService enqService;
+	
+	public EnquiryController(EnquiryService enqService){
+		this.enqService=enqService;
+	}
+	
+	@GetMapping("/enquiry")
+	public String addEnquiryPage(Model model) {
+		Enquiry enqObj=new Enquiry();
+		model.addAttribute("enq", enqObj);
+		return "enquiryForm";
+	}
+	
+	
+	@PostMapping("/addEnq")
+	public String handleAddEnquiry( Enquiry enq, HttpServletRequest req, Model model)throws Exception {
+		
+		HttpSession session=req.getSession(false);
+		Integer counsellorId=(Integer)session.getAttribute("counsellor_Id");
+		boolean isSaved=enqService.addEnquiry(enq, counsellorId);
+		
+		if(isSaved) {
+			model.addAttribute("smsg", "Enquiry Added");
+		}else {
+			model.addAttribute("emsg","Failed to add Enquiry");
+		}
+		
+		return "enquiryForm";
+	}
+	
+	
+	
+}
